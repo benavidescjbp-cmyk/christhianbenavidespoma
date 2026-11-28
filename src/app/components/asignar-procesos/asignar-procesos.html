@@ -1,0 +1,119 @@
+<div class="card shadow-sm border-0 bg-transparent">
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <div class="bg-white rounded shadow-sm p-3 h-100 d-flex flex-column">
+        <h5 class="text-center fw-bold mb-3">Lista de Menús</h5>
+        
+        <div class="mb-3">
+          <label class="form-label fw-bold small">Filtro:</label>
+          <input type="text" class="form-control form-control-sm" placeholder="Nombre del Menú" 
+                 [(ngModel)]="filtroMenu" (ngModelChange)="resetearPaginaMenus()">
+        </div>
+
+        <div class="table-responsive flex-grow-1" style="max-height: 400px; overflow-y: auto;">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th class="text-center" style="width: 50px;">#</th>
+                <th>LISTA DE MENUS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let m of menusPaginados" [class.table-primary]="menuSeleccionado?.codm === m.codm">
+                <td class="text-center">
+                  <input class="form-check-input" type="radio" name="menuRadio" 
+                         [checked]="menuSeleccionado?.codm === m.codm" 
+                         (change)="seleccionarMenu(m)">
+                </td>
+                <td class="fw-bold">{{ m.nombre }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="d-flex justify-content-center mt-2">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="paginaMenus === 1">
+              <a class="page-link" href="javascript:void(0)" (click)="cambiarPaginaMenus(paginaMenus - 1)">&lt;&lt;</a>
+            </li>
+            <li class="page-item" *ngFor="let p of paginasMenusArray" [class.active]="paginaMenus === p">
+              <a class="page-link" href="javascript:void(0)" (click)="cambiarPaginaMenus(p)">{{ p }}</a>
+            </li>
+            <li class="page-item" [class.disabled]="paginaMenus === totalPaginasMenus">
+              <a class="page-link" href="javascript:void(0)" (click)="cambiarPaginaMenus(paginaMenus + 1)">&gt;&gt;</a>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <div class="bg-white rounded shadow-sm p-3 h-100 d-flex flex-column" [class.opacity-50]="!menuSeleccionado">
+        <h5 class="text-center fw-bold mb-3">Lista de Procesos</h5>
+        
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-bold small">Filtro:</label>
+            <input type="text" class="form-control form-control-sm" placeholder="Nombre del Proceso" 
+                   [(ngModel)]="filtroProceso" (ngModelChange)="resetearPaginaProcesos()">
+          </div>
+          <div class="col-md-6 d-flex flex-column justify-content-end">
+            <div class="form-check mb-1">
+              <input class="form-check-input" type="radio" name="estadoProceso" [value]="2" [(ngModel)]="filtroEstado" (ngModelChange)="resetearPaginaProcesos()">
+              <label class="form-check-label small">Todos</label>
+            </div>
+            <div class="form-check mb-1">
+              <input class="form-check-input" type="radio" name="estadoProceso" [value]="1" [(ngModel)]="filtroEstado" (ngModelChange)="resetearPaginaProcesos()">
+              <label class="form-check-label small">SI asignados</label>
+            </div>
+            <div class="form-check mb-0">
+              <input class="form-check-input" type="radio" name="estadoProceso" [value]="0" [(ngModel)]="filtroEstado" (ngModelChange)="resetearPaginaProcesos()">
+              <label class="form-check-label small">NO Asignados</label>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="!menuSeleccionado" class="alert alert-info text-center mt-4 flex-grow-1">
+          Seleccione un Menú de la lista izquierda para asignar procesos.
+        </div>
+
+        <div class="table-responsive flex-grow-1" style="max-height: 400px; overflow-y: auto;" *ngIf="menuSeleccionado">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th class="text-center" style="width: 50px;">#</th>
+                <th>LISTA DE PROCESOS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of procesosPaginados">
+                <td class="text-center">
+                  <input class="form-check-input fs-5" type="checkbox" 
+                         [checked]="estaAsignado(p.codp)"
+                         (change)="toggleProceso(p.codp)">
+                </td>
+                <td>{{ p.nombre }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="d-flex justify-content-center mt-2" *ngIf="menuSeleccionado">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="paginaProcesos === 1">
+              <a class="page-link" href="javascript:void(0)" (click)="cambiarPaginaProcesos(paginaProcesos - 1)">&lt;&lt;</a>
+            </li>
+            <li class="page-item" *ngFor="let p of paginasProcesosArray" [class.active]="paginaProcesos === p">
+              <a class="page-link" href="javascript:void(0)" (click)="cambiarPaginaProcesos(p)">{{ p }}</a>
+            </li>
+            <li class="page-item" [class.disabled]="paginaProcesos === totalPaginasProcesos">
+              <a class="page-link" href="javascript:void(0)" (click)="cambiarPaginaProcesos(paginaProcesos + 1)">&gt;&gt;</a>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

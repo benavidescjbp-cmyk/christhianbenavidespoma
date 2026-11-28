@@ -1,0 +1,217 @@
+<div class="card shadow-sm border-0 bg-transparent">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold m-0 text-secondary">Gestión Ejemplares:</h4>
+  </div>
+
+
+  <div class="row mb-3 bg-white p-3 rounded shadow-sm mx-0 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label fw-bold small">Filtro:</label>
+      <input type="text" class="form-control form-control-sm" placeholder="Título" 
+             [(ngModel)]="filtroTitulo" (ngModelChange)="resetearPaginaTextos()">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-bold small">Editorial:</label>
+      <select class="form-select form-select-sm" [(ngModel)]="filtroEditorial" (ngModelChange)="resetearPaginaTextos()">
+        <option value="">Todas</option>
+        <option *ngFor="let e of editoriales" [value]="e.code">{{ e.nombre }}</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-bold small">Áreas:</label>
+      <select class="form-select form-select-sm" [(ngModel)]="filtroArea" (ngModelChange)="resetearPaginaTextos()">
+        <option value="">Todas</option>
+        <option *ngFor="let a of areas" [value]="a.coda">{{ a.nombre }}</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-bold small">Tipos:</label>
+      <select class="form-select form-select-sm" [(ngModel)]="filtroTipo" (ngModelChange)="resetearPaginaTextos()">
+        <option value="">Todos</option>
+        <option *ngFor="let t of tipos" [value]="t.codtipo">{{ t.nombre }}</option>
+      </select>
+    </div>
+    <div class="col-md-3 d-flex justify-content-around">
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="estado" [value]="1" [(ngModel)]="estadoFiltro" (ngModelChange)="resetearPaginaTextos()">
+        <label class="form-check-label small fw-bold">Activos</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="estado" [value]="0" [(ngModel)]="estadoFiltro" (ngModelChange)="resetearPaginaTextos()">
+        <label class="form-check-label small fw-bold">Bajas</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="estado" [value]="2" [(ngModel)]="estadoFiltro" (ngModelChange)="resetearPaginaTextos()">
+        <label class="form-check-label small fw-bold">Todos</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive bg-white rounded shadow-sm mb-4">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th class="text-center" style="width: 50px;">#</th>
+          <th>Título</th>
+          <th class="text-center">Área</th>
+          <th class="text-center">Editorial</th>
+          <th class="text-center">Tipos</th>
+          <th class="text-center">Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+  
+        <tr *ngFor="let t of textosPaginados" [class.table-primary]="textoSeleccionado?.codt === t.codt">
+          <td class="text-center">
+            <input class="form-check-input" type="radio" name="textoRadio" 
+                   [checked]="textoSeleccionado?.codt === t.codt" 
+                   (change)="seleccionarTexto(t)">
+          </td>
+          <td class="fw-bold text-secondary">{{ t.titulo }}</td>
+          <td class="text-center">{{ t.area?.nombre }}</td>
+          <td class="text-center">{{ t.editorial?.nombre }}</td>
+          <td class="text-center">{{ t.tipo?.nombre }}</td>
+          <td class="text-center fs-5">{{ t.estado === 1 ? '👍' : '👎' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+
+  <div class="d-flex justify-content-center mb-4">
+    <ul class="pagination pagination-sm mb-0">
+      <li class="page-item" [class.disabled]="paginaTextos === 1">
+        <a class="page-link" href="javascript:void(0)" (click)="cambiarPaginaTextos(paginaTextos - 1)">&lt;&lt;</a>
+      </li>
+      <li class="page-item" *ngFor="let p of paginasTextosArray" [class.active]="paginaTextos === p">
+        <a class="page-link" href="javascript:void(0)" (click)="cambiarPaginaTextos(p)">{{ p }}</a>
+      </li>
+      <li class="page-item" [class.disabled]="paginaTextos === totalPaginasTextos">
+        <a class="page-link" href="javascript:void(0)" (click)="cambiarPaginaTextos(paginaTextos + 1)">&gt;&gt;</a>
+      </li>
+    </ul>
+  </div>
+
+
+  <div *ngIf="textoSeleccionado" class="mt-4">
+    <h5 class="text-center fw-bold mb-3">::: DETALLE DE EJEMPLARES :::</h5>
+    
+    <div class="d-flex justify-content-between align-items-center mb-2 px-2">
+      <div class="d-flex gap-4">
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="estadoEj" [value]="1" [(ngModel)]="estadoFiltroEjemplar" (ngModelChange)="resetearPaginaEjemplares()">
+          <label class="form-check-label small fw-bold">Activos</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="estadoEj" [value]="0" [(ngModel)]="estadoFiltroEjemplar" (ngModelChange)="resetearPaginaEjemplares()">
+          <label class="form-check-label small fw-bold">Bajas</label>
+        </div>
+      </div>
+
+      <button class="btn btn-success rounded-circle shadow" style="width: 40px; height: 40px;" (click)="abrirModalCrear()">
+        <span style="font-size: 1.2rem;">+</span>
+      </button>
+    </div>
+
+    <div class="table-responsive bg-white rounded shadow-sm">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="text-center" style="width: 150px;">Cod.Inv.</th>
+            <th class="text-center">Disponible</th>
+            <th class="text-center">Estado</th>
+            <th class="text-center">M</th>
+            <th class="text-center">B</th>
+            <th class="text-center">H</th>
+          </tr>
+        </thead>
+        <tbody>
+       
+          <tr *ngFor="let e of ejemplaresPaginados">
+            <td class="text-center fw-bold">{{ e.codinv }}</td>
+            <td class="text-center">
+              <span *ngIf="e.disponible === 'L'" class="badge bg-success">Libre</span>
+              <span *ngIf="e.disponible === 'O'" class="badge bg-danger">Ocupado</span>
+            </td>
+            <td class="text-center fs-5">{{ e.estado === 1 ? '👍' : '👎' }}</td>
+            <td class="text-center"><button class="btn btn-sm btn-outline-primary border-0 fs-5" (click)="abrirModalEditarEjemplar(e)">📝</button></td>
+            <td class="text-center"><button class="btn btn-sm btn-outline-danger border-0 fs-5" (click)="abrirConfirmacion(e, 'baja')">🗑️</button></td>
+            <td class="text-center"><button class="btn btn-sm btn-outline-info border-0 fs-5" (click)="abrirConfirmacion(e, 'alta')">🔄</button></td>
+          </tr>
+          <tr *ngIf="ejemplaresPaginados.length === 0">
+            <td colspan="6" class="text-center text-muted py-4">Este texto no tiene ejemplares registrados</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  
+    <div class="d-flex justify-content-center mt-3 mb-4">
+      <ul class="pagination pagination-sm mb-0">
+        <li class="page-item" [class.disabled]="paginaEjemplares === 1">
+          <a class="page-link" href="javascript:void(0)" (click)="cambiarPaginaEjemplares(paginaEjemplares - 1)">&lt;&lt;</a>
+        </li>
+        <li class="page-item" *ngFor="let p of paginasEjemplaresArray" [class.active]="paginaEjemplares === p">
+          <a class="page-link" href="javascript:void(0)" (click)="cambiarPaginaEjemplares(p)">{{ p }}</a>
+        </li>
+        <li class="page-item" [class.disabled]="paginaEjemplares === totalPaginasEjemplares">
+          <a class="page-link" href="javascript:void(0)" (click)="cambiarPaginaEjemplares(paginaEjemplares + 1)">&gt;&gt;</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal fade" id="ejemplarModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="background-color: #f0f0f0; border-radius: 8px;">
+      <div class="modal-header bg-light border-bottom-0 pb-0">
+        <h6 class="modal-title fw-bold text-dark">Adicionar Nuevo Ejemplar ..</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="row mb-3 align-items-center">
+          <label class="col-sm-4 col-form-label fw-bold">Nro. Inventario:</label>
+          <div class="col-sm-8">
+            <input type="number" class="form-control form-control-sm border-secondary" [(ngModel)]="nuevoEjemplar.codinv">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer justify-content-center bg-light border-top-0 pt-0 pb-4">
+        <button type="button" class="btn btn-primary px-4 fw-bold" (click)="guardarEjemplar()">Guardar</button>
+        <button type="button" class="btn btn-primary px-4 fw-bold" data-bs-dismiss="modal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal fade" id="modificarEjemplarModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="background-color: #f0f0f0; border-radius: 8px;">
+      <div class="modal-header bg-light border-bottom-0 pb-0">
+        <h6 class="modal-title fw-bold text-dark">Modificar Datos del Ejemplar ..</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="row mb-3 align-items-center">
+          <label class="col-sm-4 col-form-label fw-bold">Dato Anterior:</label>
+          <div class="col-sm-8">
+            <input type="text" class="form-control form-control-sm border-secondary bg-light" readonly [value]="ejemplarAEditar.codinvAntiguo">
+          </div>
+        </div>
+        <div class="row mb-4 align-items-center">
+          <label class="col-sm-4 col-form-label fw-bold">Nro. Inventario Nuevo:</label>
+          <div class="col-sm-8">
+            <input type="number" class="form-control form-control-sm border-secondary" [(ngModel)]="ejemplarAEditar.codinvNuevo">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer justify-content-center bg-light border-top-0 pt-0 pb-4">
+        <button type="button" class="btn btn-primary px-4 fw-bold" (click)="modificarEjemplar()">Modificar</button>
+        <button type="button" class="btn btn-primary px-4 fw-bold" data-bs-dismiss="modal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>

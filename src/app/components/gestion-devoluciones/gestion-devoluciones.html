@@ -1,0 +1,134 @@
+<div class="card shadow-sm border-0 bg-transparent">
+  
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold m-0 text-secondary">Gestión Devoluciones:</h4>
+  </div>
+
+
+  <div class="row mb-3 bg-white p-3 rounded shadow-sm mx-0 align-items-end">
+    <div class="col-md-2">
+      <label class="form-label fw-bold small">Fecha Inicio:</label>
+      <input type="date" class="form-control form-control-sm" [(ngModel)]="filtroFechaIni" (ngModelChange)="resetearPagina()">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-bold small">Fecha Fin:</label>
+      <input type="date" class="form-control form-control-sm" [(ngModel)]="filtroFechaFin" (ngModelChange)="resetearPagina()">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-bold small">Estudiante:</label>
+      <input type="text" class="form-control form-control-sm" placeholder="Nombre o Apellido" [(ngModel)]="filtroEstudiante" (ngModelChange)="resetearPagina()">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-bold small">Nro Préstamo:</label>
+      <input type="number" class="form-control form-control-sm" placeholder="Código" [(ngModel)]="filtroNroPrestamo" (ngModelChange)="resetearPagina()">
+    </div>
+    <div class="col-md-3 d-flex justify-content-around">
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="estado" [value]="0" [(ngModel)]="estadoFiltro" (ngModelChange)="resetearPagina()">
+        <label class="form-check-label small fw-bold">Devueltos</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="estado" [value]="1" [(ngModel)]="estadoFiltro" (ngModelChange)="resetearPagina()">
+        <label class="form-check-label small fw-bold">Prestados</label>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="table-responsive bg-white rounded shadow-sm">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th class="text-center" style="width: 50px;">#</th>
+          <th>CodPres.</th>
+          <th>Fecha</th>
+          <th style="min-width: 200px;">Estudiante</th>
+          <th>F. Inicio</th>
+          <th>F. Fin</th>
+          <th>Tipo Pres.</th>
+          <th class="text-center">Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <tr *ngFor="let p of prestamosPaginados" [class.table-primary]="prestamoSeleccionado?.codp === p.codp">
+          <td class="text-center">
+            <input class="form-check-input" type="radio" name="prestamoRadio" 
+                   [checked]="prestamoSeleccionado?.codp === p.codp" 
+                   (change)="seleccionarPrestamo(p)">
+          </td>
+          <td class="fw-bold">{{ p.codp }}</td>
+          <td>{{ p.fecha }}</td>
+          <td>{{ getNombreEstudiante(p.ci) }}</td>
+          <td>{{ p.fini }}</td>
+          <td>{{ p.ffin }}</td>
+          <td class="text-center">{{ p.tipopres === 1 ? 'Sala' : 'Domicilio' }}</td>
+          <td class="text-center fs-5">{{ p.estado === 1 ? '👍' : '👎' }}</td>
+        </tr>
+        <tr *ngIf="prestamosPaginados.length === 0">
+          <td colspan="8" class="text-center text-muted py-4">No hay préstamos para mostrar</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+
+  <div class="d-flex justify-content-center mt-3">
+    <ul class="pagination pagination-sm mb-0">
+      <li class="page-item" [class.disabled]="paginaActual === 1">
+        <a class="page-link" href="javascript:void(0)" (click)="cambiarPagina(paginaActual - 1)">&lt;&lt;</a>
+      </li>
+      <li class="page-item" *ngFor="let p of paginasArray" [class.active]="paginaActual === p">
+        <a class="page-link" href="javascript:void(0)" (click)="cambiarPagina(p)">{{ p }}</a>
+      </li>
+      <li class="page-item" [class.disabled]="paginaActual === totalPaginas">
+        <a class="page-link" href="javascript:void(0)" (click)="cambiarPagina(paginaActual + 1)">&gt;&gt;</a>
+      </li>
+    </ul>
+  </div>
+
+
+  <div *ngIf="prestamoSeleccionado" class="mt-4">
+    <h6 class="text-center fw-bold mb-2">DETALLE DE PRESTAMO:</h6>
+    
+    <div class="table-responsive bg-white rounded shadow-sm" style="max-width: 600px; margin: 0 auto;">
+      <table class="table table-sm table-bordered align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="text-center" style="width: 80px;">Dev.</th>
+            <th class="text-center">Cod.Inv.</th>
+            <th>Título Ejemplar</th>
+            <th class="text-center">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <ng-container *ngFor="let d of prestamoSeleccionado.detalles">
+            <tr *ngIf="d.estado === 1">
+              <td class="text-center">
+                <input class="form-check-input fs-5" type="checkbox" 
+                       (change)="toggleLibro(d.codinv)"
+                       [checked]="librosADevolver.includes(d.codinv)">
+              </td>
+              <td class="text-center fw-bold">{{ d.codinv }}</td>
+              <td>{{ d.ejemplar?.texto?.titulo || 'Sin título' }}</td>
+              <td class="text-center"><span class="badge bg-warning text-dark">Pendiente</span></td>
+            </tr>
+          </ng-container>
+          
+    
+          <tr *ngIf="todosDevueltos()">
+            <td colspan="4" class="text-center text-muted py-3">Todos los ejemplares de este préstamo ya fueron devueltos.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+  
+    <div class="text-center mt-3 mb-4" *ngIf="hayPendientes()">
+      <button class="btn btn-primary px-4 fw-bold shadow-sm" (click)="guardarDevolucion()">
+        Guardar Devolución
+      </button>
+    </div>
+  </div>
+</div>

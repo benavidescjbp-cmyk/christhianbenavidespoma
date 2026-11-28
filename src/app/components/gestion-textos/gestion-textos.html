@@ -1,0 +1,284 @@
+<div class="card shadow-sm border-0 bg-transparent">
+  
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold m-0 text-secondary">Gestión Textos:</h4>
+    <div class="d-flex flex-column align-items-center">
+      <button class="btn btn-success rounded-circle shadow" style="width: 50px; height: 50px;" (click)="abrirModalCrear()">
+        <span style="font-size: 1.5rem;">+</span>
+      </button>
+      <small class="fw-bold mt-1">Nuevo Texto</small>
+    </div>
+  </div>
+
+
+  <div class="row mb-3 bg-white p-3 rounded shadow-sm mx-0 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label fw-bold small">Filtro:</label>
+      <input type="text" class="form-control form-control-sm" placeholder="Título" 
+             [(ngModel)]="filtroTitulo" (ngModelChange)="resetearPagina()">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-bold small">Editorial:</label>
+      <select class="form-select form-select-sm" [(ngModel)]="filtroEditorial" (ngModelChange)="resetearPagina()">
+        <option value="">Todas</option>
+        <option *ngFor="let e of editoriales" [value]="e.code">{{ e.nombre }}</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-bold small">Áreas:</label>
+      <select class="form-select form-select-sm" [(ngModel)]="filtroArea" (ngModelChange)="resetearPagina()">
+        <option value="">Todas</option>
+        <option *ngFor="let a of areas" [value]="a.coda">{{ a.nombre }}</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-bold small">Tipos:</label>
+      <select class="form-select form-select-sm" [(ngModel)]="filtroTipo" (ngModelChange)="resetearPagina()">
+        <option value="">Todos</option>
+        <option *ngFor="let t of tipos" [value]="t.codtipo">{{ t.nombre }}</option>
+      </select>
+    </div>
+    <div class="col-md-3 d-flex justify-content-around">
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="estado" [value]="1" [(ngModel)]="estadoFiltro" (ngModelChange)="resetearPagina()">
+        <label class="form-check-label small fw-bold">Activos</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="estado" [value]="0" [(ngModel)]="estadoFiltro" (ngModelChange)="resetearPagina()">
+        <label class="form-check-label small fw-bold">Bajas</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="estado" [value]="2" [(ngModel)]="estadoFiltro" (ngModelChange)="resetearPagina()">
+        <label class="form-check-label small fw-bold">Todos</label>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="table-responsive bg-white rounded shadow-sm">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th style="min-width: 200px;">Título</th>
+          <th class="text-center">Área</th>
+          <th class="text-center">Editorial</th>
+          <th class="text-center">Tipos</th>
+          <th class="text-center">Estado</th>
+          <th class="text-center">M</th>
+          <th class="text-center">B</th>
+          <th class="text-center">H</th>
+          <th class="text-center">V</th>
+        </tr>
+      </thead>
+      <tbody>
+     
+        <tr *ngFor="let t of textosPaginados">
+          <td class="fw-bold text-secondary">{{ t.titulo }}</td>
+          <td class="text-center">{{ t.area?.nombre }}</td>
+          <td class="text-center">{{ t.editorial?.nombre }}</td>
+          <td class="text-center">{{ t.tipo?.nombre }}</td>
+          <td class="text-center fs-5">{{ t.estado === 1 ? '👍' : '👎' }}</td>
+          <td class="text-center"><button class="btn btn-sm btn-outline-primary border-0 fs-5" (click)="abrirModalEditar(t)">📝</button></td>
+          <td class="text-center"><button class="btn btn-sm btn-outline-danger border-0 fs-5" (click)="abrirConfirmacion(t, 'baja')">🗑️</button></td>
+          <td class="text-center"><button class="btn btn-sm btn-outline-info border-0 fs-5" (click)="abrirConfirmacion(t, 'alta')">🔄</button></td>
+          <td class="text-center"><button class="btn btn-sm btn-outline-dark border-0 fs-5" (click)="abrirReporte(t)">🖨️</button></td>
+        </tr>
+        <tr *ngIf="textosPaginados.length === 0">
+          <td colspan="9" class="text-center text-muted py-4">No hay textos registrados</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+
+  <div class="d-flex justify-content-center mt-3">
+    <ul class="pagination pagination-sm mb-0">
+      <li class="page-item" [class.disabled]="paginaActual === 1">
+        <a class="page-link" href="javascript:void(0)" (click)="cambiarPagina(paginaActual - 1)">&lt;&lt;</a>
+      </li>
+      <li class="page-item" *ngFor="let p of paginasArray" [class.active]="paginaActual === p">
+        <a class="page-link" href="javascript:void(0)" (click)="cambiarPagina(p)">{{ p }}</a>
+      </li>
+      <li class="page-item" [class.disabled]="paginaActual === totalPaginas">
+        <a class="page-link" href="javascript:void(0)" (click)="cambiarPagina(paginaActual + 1)">&gt;&gt;</a>
+      </li>
+    </ul>
+  </div>
+</div>
+
+
+<div class="modal fade" id="textoModal" tabindex="-1" aria-hidden="true" style="z-index: 1060;">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg" style="background-color: #f0f0f0; border-radius: 8px;">
+      
+      <div class="modal-header bg-light border-bottom-0 pb-0">
+        <h6 class="modal-title fw-bold text-dark">{{ esEdicion ? 'Modificar Datos del Texto ..' : 'Adicionar Nuevo Texto ..' }}</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <div class="modal-body p-4">
+        <div class="row mb-2 align-items-center">
+          <label class="col-sm-2 col-form-label fw-bold">Título</label>
+          <div class="col-sm-10">
+            <input type="text" class="form-control form-control-sm border-secondary" [(ngModel)]="textoActual.titulo">
+          </div>
+        </div>
+
+        <div class="row mb-2">
+          <label class="col-sm-2 col-form-label fw-bold">ISBN</label>
+          <div class="col-sm-4">
+            <input type="text" class="form-control form-control-sm border-secondary" [(ngModel)]="textoActual.isbn">
+          </div>
+          <label class="col-sm-2 col-form-label fw-bold text-end">Edición:</label>
+          <div class="col-sm-4">
+            <input type="number" class="form-control form-control-sm border-secondary" [(ngModel)]="textoActual.edicion">
+          </div>
+        </div>
+
+        <div class="row mb-2">
+          <label class="col-sm-2 col-form-label fw-bold">Fecha Pub.:</label>
+          <div class="col-sm-4">
+            <input type="date" class="form-control form-control-sm border-secondary" [(ngModel)]="textoActual.fechapub">
+          </div>
+          <label class="col-sm-2 col-form-label fw-bold text-end">Área:</label>
+          <div class="col-sm-4">
+            <select class="form-select form-select-sm border-secondary" [(ngModel)]="textoActual.area">
+              <option [ngValue]="null">Áreas ...</option>
+              <option *ngFor="let a of areas" [ngValue]="a">{{ a.nombre }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row mb-2">
+          <label class="col-sm-2 col-form-label fw-bold">Editorial:</label>
+          <div class="col-sm-4">
+            <select class="form-select form-select-sm border-secondary" [(ngModel)]="textoActual.editorial">
+              <option [ngValue]="null">Editoriales ...</option>
+              <option *ngFor="let e of editoriales" [ngValue]="e">{{ e.nombre }}</option>
+            </select>
+          </div>
+          
+          <label class="col-sm-2 col-form-label fw-bold text-end">Tipo:</label>
+          <div class="col-sm-4 d-flex align-items-center gap-3">
+            <div class="form-check mb-0">
+              <input class="form-check-input" type="radio" name="tipoRadio" 
+                     [checked]="textoActual.tipo?.sw === 0" 
+                     (change)="seleccionarTipo(tipoImpreso)">
+              <label class="form-check-label small">Impreso</label>
+            </div>
+            <div class="form-check mb-0">
+              <input class="form-check-input" type="radio" name="tipoRadio" 
+                     [checked]="textoActual.tipo?.sw === 1" 
+                     (change)="seleccionarTipo(tipoDigital)">
+              <label class="form-check-label small">Digital</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mb-2" *ngIf="textoActual.tipo?.sw === 1">
+          <label class="col-sm-2 col-form-label fw-bold">Documento:</label>
+          <div class="col-sm-10">
+            <div class="input-group input-group-sm">
+              <input type="text" class="form-control border-secondary bg-white" readonly placeholder="Ningún archivo..." [(ngModel)]="textoActual.docum">
+              <button class="btn btn-outline-dark bg-light border-secondary fw-bold" type="button" (click)="fileInputDoc.click()">Browse</button>
+            </div>
+            <input #fileInputDoc type="file" class="d-none" (change)="textoActual.docum = $any($event.target).files[0]?.name">
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="col-sm-2 col-form-label fw-bold">Resumen:</label>
+          <div class="col-sm-10">
+            <textarea class="form-control form-control-sm border-secondary" rows="3" [(ngModel)]="textoActual.resumen"></textarea>
+          </div>
+        </div>
+
+  
+        <div class="row mb-3">
+          <div class="col-sm-10 offset-sm-2">
+            <div class="border border-secondary bg-white">
+              <div class="text-center border-bottom border-secondary py-1 fw-bold small bg-light">
+                Autores
+              </div>
+              <div class="p-2">
+                <div class="d-flex gap-2 mb-2" *ngFor="let autor of textoActual.autores; let i = index">
+                  <select class="form-select form-select-sm border-secondary" [(ngModel)]="textoActual.autores[i]">
+                    <option [ngValue]="{coda: null}">Seleccione Autor...</option>
+                    <option *ngFor="let a of autoresDisponibles" [ngValue]="a">
+                      {{ a.ap }} {{ a.am }}, {{ a.nombre }}
+                    </option>
+                  </select>
+                  <button class="btn btn-sm btn-danger rounded-circle px-2" (click)="eliminarFilaAutor(i)">X</button>
+                </div>
+                <div class="text-start">
+                  <button class="btn btn-sm btn-primary rounded-circle px-2" (click)="agregarFilaAutor()">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer justify-content-center bg-light border-top-0 pt-0 pb-4">
+        <button type="button" class="btn btn-primary px-4 fw-bold" (click)="guardarTexto()">{{ esEdicion ? 'Modificar' : 'Guardar' }}</button>
+        <button type="button" class="btn btn-primary px-4 fw-bold" data-bs-dismiss="modal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal fade" id="reporteTextoModal" tabindex="-1" aria-hidden="true" style="z-index: 1070;">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg">
+      
+      <div class="modal-header bg-light">
+        <h5 class="modal-title fw-bold text-secondary">Vista Previa: Ficha del Texto</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <div class="modal-body p-4 bg-white" id="hoja-reporte-texto">
+        <div class="text-center mb-4 pb-2" style="border-bottom: 2px solid #333;">
+          <h2 class="fw-bold m-0">Gestión de Bibliotecas</h2>
+          <p class="m-0 text-muted">Ficha del Texto</p>
+          <small>Fecha de impresión: {{ fechaHoy | date:'dd/MM/yyyy HH:mm' }}</small>
+        </div>
+
+        <table class="table table-bordered table-sm mt-4">
+          <tbody>
+            <tr><th class="bg-light" style="width: 30%;">Código:</th><td class="fw-bold">{{ textoAImprimir.codt }}</td></tr>
+            <tr><th class="bg-light">Título:</th><td class="fw-bold text-uppercase">{{ textoAImprimir.titulo }}</td></tr>
+            <tr><th class="bg-light">Área:</th><td>{{ textoAImprimir.area?.nombre }}</td></tr>
+            <tr><th class="bg-light">Editorial:</th><td>{{ textoAImprimir.editorial?.nombre }}</td></tr>
+            <tr><th class="bg-light">Tipo:</th><td>{{ textoAImprimir.tipo?.nombre }} ({{ textoAImprimir.tipo?.sw === 1 ? 'Digital' : 'Impreso' }})</td></tr>
+            <tr><th class="bg-light">ISBN:</th><td>{{ textoAImprimir.isbn || 'No registra' }}</td></tr>
+            <tr><th class="bg-light">Edición:</th><td>{{ textoAImprimir.edicion || 'No registra' }}</td></tr>
+            <tr><th class="bg-light">Fecha Publicación:</th><td>{{ textoAImprimir.fechapub || 'No registra' }}</td></tr>
+            <tr>
+              <th class="bg-light">Autores:</th>
+              <td>
+                <ul class="list-unstyled mb-0">
+                  <li *ngFor="let a of textoAImprimir.autores">{{ a.ap }} {{ a.am }}, {{ a.nombre }}</li>
+                  <li *ngIf="!textoAImprimir.autores || textoAImprimir.autores.length === 0">No registra</li>
+                </ul>
+              </td>
+            </tr>
+            <tr><th class="bg-light">Documento Digital:</th><td>{{ textoAImprimir.docum || 'No adjunto' }}</td></tr>
+            <tr><th class="bg-light">Resumen:</th><td>{{ textoAImprimir.resumen || 'Sin resumen' }}</td></tr>
+          </tbody>
+        </table>
+
+        <div class="text-center mt-5 pt-5">
+          <p class="mb-0">_________________________________________</p>
+          <p class="fw-bold">Firma del Responsable</p>
+        </div>
+      </div>
+      
+      <div class="modal-footer justify-content-center bg-light">
+        <button type="button" class="btn btn-primary fw-bold px-4" (click)="imprimirNavegador()">🖨️ Imprimir / Guardar PDF</button>
+        <button type="button" class="btn btn-secondary fw-bold px-4" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>

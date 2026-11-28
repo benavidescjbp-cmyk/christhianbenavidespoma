@@ -1,0 +1,40 @@
+
+#seccion-impresion { display: none; }
+
+
+@media print {
+
+  body * {
+    visibility: hidden;
+  }
+  
+
+  #hoja-reporte, #hoja-reporte * {
+    visibility: visible;
+  }
+  
+  
+  #hoja-reporte {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+
+  .modal-header, .modal-footer {
+    display: none !important;
+  }
+
+
+  .modal-dialog {
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+  .modal-content {
+    border: none !important;
+    box-shadow: none !important;
+  }
+}

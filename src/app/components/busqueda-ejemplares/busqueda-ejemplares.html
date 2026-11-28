@@ -1,0 +1,100 @@
+<div class="card shadow-sm border-0 bg-transparent max-w-4xl mx-auto">
+  
+  <div class="text-center mb-4 mt-2">
+    <h3 class="fw-bold text-secondary">Buscar Ejemplares Digitales</h3>
+    <p class="text-muted">Encuentra libros, manuales y documentos disponibles en la biblioteca.</p>
+  </div>
+
+  <div class="bg-white rounded shadow-sm p-4 mb-4">
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label fw-bold small">Título:</label>
+        <input type="text" class="form-control form-control-sm" placeholder="Buscar por título..." [(ngModel)]="filtroTitulo">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-bold small">Autor:</label>
+        <input type="text" class="form-control form-control-sm" placeholder="Buscar por autor..." [(ngModel)]="filtroAutor">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-4">
+        <label class="form-label fw-bold small">Áreas:</label>
+        <select class="form-select form-select-sm" [(ngModel)]="filtroArea">
+          <option value="">Seleccionar un Área...</option>
+          <option *ngFor="let a of areas" [value]="a.coda">{{ a.nombre }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-bold small">Editoriales:</label>
+        <select class="form-select form-select-sm" [(ngModel)]="filtroEditorial">
+          <option value="">Seleccionar una Editorial...</option>
+          <option *ngFor="let e of editoriales" [value]="e.code">{{ e.nombre }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-bold small">Tipos:</label>
+        <select class="form-select form-select-sm" [(ngModel)]="filtroTipo">
+          <option value="">Seleccionar un Tipo...</option>
+          <option *ngFor="let t of tipos" [value]="t.codtipo">{{ t.nombre }}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded shadow-sm p-4">
+    <h6 class="fw-bold mb-3">Resultados de Búsqueda: 
+      <span class="text-primary fs-6 ms-2">[{{ resultadosBusqueda.length }} encontrados]</span>
+    </h6>
+    
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th class="text-center" style="width: 50px;">#</th>
+            <th>EJEMPLARES ENCONTRADOS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let t of resultadosBusqueda; let i = index">
+            <td class="text-center fw-bold">{{ i + 1 }}</td>
+            <td>
+              <a href="javascript:void(0)" (click)="visualizarDocumento(t)" class="text-decoration-none fw-bold fs-6 text-primary">
+                {{ t.titulo }}
+              </a>
+              <div class="text-muted small mt-1">
+                <i>[Autor: {{ getAutoresTexto(t) }}]</i> | 
+                [Editorial: {{ t.editorial?.nombre }}] | 
+                [Área: {{ t.area?.nombre }}] | 
+                [Tipo: {{ t.tipo?.nombre }}]
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="resultadosBusqueda.length === 0">
+            <td colspan="2" class="text-center text-muted py-4">
+              No se encontraron ejemplares digitales con los filtros seleccionados.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal fade" id="visorDocumentoModal" tabindex="-1" aria-hidden="true" style="z-index: 1060;">
+  <div class="modal-dialog modal-xl modal-dialog-centered" style="height: 90vh;">
+    <div class="modal-content h-100 border-0 shadow-lg">
+      
+      <div class="modal-header bg-light py-2">
+        <h6 class="modal-title fw-bold text-secondary">Vista Ejemplar: {{ tituloVisor }}</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <div class="modal-body p-0 bg-secondary bg-opacity-25 h-100">
+        <iframe *ngIf="urlDocumentoSegura" [src]="urlDocumentoSegura" width="100%" height="100%" style="border: none;"></iframe>
+      </div>
+      
+    </div>
+  </div>
+</div>

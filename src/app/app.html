@@ -1,0 +1,180 @@
+<div class="container-fluid vh-100 p-0 d-flex flex-column" style="background-color: #e0e0e0;">
+
+ 
+  <div class="d-flex justify-content-between align-items-center px-3 py-2 text-white shadow-sm" style="background-color: #0078d7; height: 65px; z-index: 100;">
+    
+  
+    <div class="d-flex align-items-center gap-2" style="flex: 1;">
+      <div class="bg-white rounded-circle p-1 d-flex justify-content-center align-items-center" style="width: 40px; height: 40px;">
+        <span style="font-size: 1.5rem;">⚙️</span>
+      </div>
+      <h5 class="m-0 fw-bold">Gestión de Bibliotecas</h5>
+    </div>
+
+   
+    <div class="d-flex justify-content-center" style="flex: 1;">
+      <span class="fw-bold text-uppercase" style="font-size: 0.9rem; letter-spacing: 1px;">
+        {{ fechaLiteral }}
+      </span>
+    </div>
+
+    
+    <div class="d-flex align-items-center justify-content-end gap-4" style="flex: 1;">
+      
+   
+      <select class="form-select form-select-sm fw-bold shadow-none" style="width: 140px; border: 1px solid #ccc; border-radius: 4px;">
+        <option *ngIf="!usuarioConectado" selected>Roles</option>
+        <option *ngIf="usuarioConectado" selected>
+          {{ tipoUsuario === 'A' ? 'Administrador' : 'Público' }}
+        </option>
+      </select>
+      
+     
+      <div class="dropdown">
+        <button class="btn btn-link p-0 border-0 dropdown-toggle-no-caret" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+          <img [src]="fotoUsuario ? 'http://localhost:8080/uploads/' + fotoUsuario : 'https://cdn-icons-png.flaticon.com/512/149/149071.png'" alt="User" width="40" height="40" class="bg-light rounded-circle p-1" style="object-fit: cover;">
+        </button>
+        
+        
+        <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-0" style="width: 320px; margin-top: 10px; border-radius: 8px; overflow: hidden;">
+          
+          <div class="d-flex p-3 bg-light align-items-start gap-3">
+            <div class="position-relative" style="width: 100px; height: 100px; background-color: #9dc3e6; border: 1px solid #8ab6d6; flex-shrink: 0;">
+              <img [src]="fotoUsuario ? 'http://localhost:8080/uploads/' + fotoUsuario : 'https://cdn-icons-png.flaticon.com/512/149/149071.png'" alt="Foto" class="w-100 h-100 object-fit-cover" style="opacity: 0.9;">
+              
+              <button class="btn btn-primary btn-sm position-absolute w-100 rounded-0 fw-bold" 
+                      style="bottom: 0; left: 0; padding: 2px; font-size: 0.7rem; background-color: #4a86e8; border: none;"
+                      data-bs-toggle="modal" 
+                      data-bs-target="#fotoModal"
+                      data-bs-dismiss="dropdown">
+                Cambiar foto
+              </button>
+            </div>
+            <div class="pt-2">
+              <h6 class="fw-bold mb-0 text-dark text-uppercase" style="font-size: 0.9rem;">
+                {{ usuarioConectado ? usuarioConectado : 'Invitado' }}
+              </h6>
+            </div>
+          </div>
+
+          <div class="p-3 bg-light text-center border-top d-flex justify-content-center">
+            <button *ngIf="!usuarioConectado" class="btn btn-primary fw-bold px-4" data-bs-toggle="modal" data-bs-target="#loginModal">Conectarse</button>
+            <button *ngIf="usuarioConectado" class="btn btn-danger fw-bold px-4" (click)="desconectar()">Desconectar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="d-flex flex-grow-1" style="height: calc(100vh - 65px);">
+    
+   
+    <div *ngIf="usuarioConectado" 
+         [ngStyle]="{'width': menuColapsado ? '70px' : '260px'}" 
+         style="background-color: #f8f9fa; transition: width 0.3s ease;" 
+         class="border-end shadow-sm d-flex flex-column py-3 position-relative">
+      
+      
+      <button class="btn btn-sm btn-light border position-absolute shadow-sm" 
+              (click)="menuColapsado = !menuColapsado"
+              style="right: -15px; top: 20px; z-index: 10; border-radius: 50%; width: 30px; height: 30px; padding: 0;">
+        {{ menuColapsado ? '▶' : '◀' }}
+      </button>
+
+      
+      <div *ngIf="!menuColapsado" class="text-center mb-3">
+        <span class="text-muted fw-bold" style="letter-spacing: 3px; font-size: 0.8rem;">MENÚ PRINCIPAL</span>
+      </div>
+
+      
+      <div class="px-2 overflow-auto">
+      
+        <div *ngFor="let menu of menusDinamicos" class="card mb-3 shadow-sm border-0">
+          
+          <div class="card-header bg-white d-flex align-items-center justify-content-center" [title]="menu.nombre">
+            <span style="font-size: 1.2rem;">{{ menu.icono }}</span>
+            <span *ngIf="!menuColapsado" class="ms-2 fw-bold text-dark" style="font-size: 0.9rem;">
+              {{ menu.nombre }}
+            </span>
+          </div>
+
+          <ul class="list-group list-group-flush" *ngIf="!menuColapsado">
+            
+            <li *ngFor="let opcion of menu.opciones" class="list-group-item p-0">
+              <a [routerLink]="opcion.enlace" class="d-block text-decoration-none text-secondary p-2 ps-3" style="font-size: 0.85rem;">
+                {{ opcion.nombre }}
+              </a>
+            </li>
+          </ul>
+          
+        </div>
+
+       
+        <div *ngIf="menusDinamicos.length === 0" class="text-center text-muted small mt-4">
+          No tienes menús asignados.
+        </div>
+      </div>
+    </div>
+
+
+    <div class="flex-grow-1 p-4 bg-light overflow-auto">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-light">
+        <h5 class="modal-title fw-bold text-secondary">Conexión al sistema...</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="row mb-3 align-items-center">
+          <label class="col-sm-4 col-form-label fw-bold">Usuario:</label>
+          <div class="col-sm-8">
+            <input type="text" class="form-control" [(ngModel)]="loginUser" placeholder="Ingrese login">
+          </div>
+        </div>
+        <div class="row mb-4 align-items-center">
+          <label class="col-sm-4 col-form-label fw-bold">Password:</label>
+          <div class="col-sm-8">
+            <input type="password" class="form-control" [(ngModel)]="loginPass" placeholder="Ingrese contraseña">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer justify-content-center bg-light">
+        <button type="button" class="btn btn-primary px-4 fw-bold" (click)="hacerLogin()" data-bs-dismiss="modal">Aceptar</button>
+        <button type="button" class="btn btn-secondary px-4 fw-bold" data-bs-dismiss="modal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal fade" id="fotoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 8px; overflow: hidden; background-color: #f0f0f0;">
+      <div class="modal-header bg-light border-bottom-0 pb-0">
+        <h6 class="modal-title fw-bold text-dark">Modificar Foto..</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="d-flex align-items-center mb-4">
+          <label class="form-label fw-bold mb-0 text-nowrap me-3">Nueva Foto:</label>
+          <div class="input-group input-group-sm" style="max-width: 250px;">
+            <input type="text" class="form-control bg-white border-secondary" readonly [value]="nombreArchivo || ''">
+            <button class="btn btn-outline-dark fw-bold border-secondary bg-light" type="button" (click)="fileInput.click()">Browse</button>
+          </div>
+          <input #fileInput type="file" class="d-none" accept="image/png, image/jpeg" (change)="onFileSelected($event)">
+        </div>
+      </div>
+      <div class="modal-footer justify-content-center bg-light border-top-0 pt-0 pb-4">
+        <button type="button" class="btn btn-primary px-4 fw-bold" (click)="subirFoto()">Modificar</button>
+        <button type="button" class="btn btn-primary px-4 fw-bold" data-bs-dismiss="modal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>

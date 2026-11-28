@@ -1,0 +1,50 @@
+/* ========================================= */
+/* REGLAS DE IMPRESIÓN GLOBALES              */
+/* ========================================= */
+@media print {
+  /* 1. Ocultamos la visibilidad de todo */
+  body * {
+    visibility: hidden;
+  }
+
+  /* 2. Hacemos visible SOLO nuestra ficha */
+  #hoja-reporte-autor, #hoja-reporte-autor * {
+    visibility: visible !important;
+  }
+
+  /* 3. Centramos la ficha en la hoja */
+  #hoja-reporte-autor {
+    position: absolute;
+    top: 500px; /* Margen superior */
+    left: 0;
+    right: 0;
+    margin: 40px; /* 🔥 Esto la centra horizontalmente */
+    width: 80%; /* Ocupa el 80% del ancho de la hoja */
+    max-width: 800px; /* Evita que se estire demasiado en pantallas gigantes */
+    padding: 40px !important;
+    background-color: white !important;
+    border: 1px solid #ddd !important; /* Opcional: un borde suave para la vista previa */
+  }
+
+  /* 4. Ocultamos los fondos oscuros y botones */
+  .modal-backdrop, 
+  .modal-header, 
+  .modal-footer,
+  .btn-close {
+    display: none !important;
+  }
+
+  /* 5. Reseteamos el modal de Bootstrap para que no interfiera */
+  .modal {
+    position: static !important;
+    overflow: visible !important;
+  }
+  .modal-dialog, .modal-content, .modal-body {
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+}
